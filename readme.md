@@ -272,7 +272,7 @@ mysql --version
 
 1. **Clone o repositório**
    ```bash
-   git clone https://github.com/brunotxrs/saudepro.git
+   git clone https://github.com/brunotxrs/Saudepro-Refatorado.git
    ```
 
 2. **Crie o banco de dados**
@@ -324,6 +324,26 @@ mysql --version
 | Cadastro de Médicos | Gestão de profissionais |
 
 ---
+
+## 🧪 Testes Unitários
+
+O projeto conta com uma suíte de testes unitários implementada com **JUnit 5**, cobrindo as validações dos campos do cadastro de pacientes:
+
+| **Campo** | **Cenários testados** |
+| :--- | :--- |
+| Nome | 4 cenários (números, vazio, especiais, placeholder) |
+| CPF | 5 cenários (letras, placeholder, vazio, >11, válido) |
+| Data | 5 cenários (formato, inválida, letras, vazia, válida) |
+| Telefone | 4 cenários (vazio, letras, tamanho, válido) |
+| E-mail | 2 cenários (sem @, válido) |
+
+**Total: 20 cenários de teste validados com sucesso.**
+
+Para executar os testes:
+```bash
+mvn test
+```
+----
 
 ## 🔄 Próximas Evoluções
 
