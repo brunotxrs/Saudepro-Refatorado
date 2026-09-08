@@ -9,8 +9,11 @@ import java.awt.Cursor;
 import java.awt.HeadlessException;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Date;
 import java.util.List;
 import javax.swing.JLabel;
 
@@ -77,30 +80,31 @@ public class RegisterController extends BaseViewController {
     
     // metodo das acoes dos btns
     private void actionsButtons(JLabel label, String nomeBotao){
-        // Botão "Novo Agendamento"
-        if("Cadastrar".equals(nomeBotao)){
-            label.addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseClicked(MouseEvent e) {
-                    actionsForStatesPaciente("Cadastrar");
-                }
-            });
-        } else if("Atualizar".equals(nomeBotao)){
-            label.addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseClicked(MouseEvent e) {
-                    //add here
-                    actionsForStatesPaciente("Atualizar");
-                }
-            });
-        }else if("Deletar".equals(nomeBotao)){
-            label.addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseClicked(MouseEvent e) {
-                    //add here
-                    actionsForStatesPaciente("Deletar");
-                }
-            });
+        if(null != nomeBotao)
+        switch (nomeBotao) {
+            case "Cadastrar":
+                label.addMouseListener(new MouseAdapter() {
+                    @Override
+                    public void mouseClicked(MouseEvent e) {
+                        actionsForStatesPaciente("Cadastrar");
+                    }
+                }); break;
+            case "Atualizar":
+                label.addMouseListener(new MouseAdapter() {
+                    @Override
+                    public void mouseClicked(MouseEvent e) {
+                        actionsForStatesPaciente("Atualizar");
+                    }
+                }); break;
+            case "Deletar":
+                label.addMouseListener(new MouseAdapter() {
+                    @Override
+                    public void mouseClicked(MouseEvent e) {
+                        actionsForStatesPaciente("Deletar");
+                    }
+                }); break;
+            default:
+                break;
         }
         
     }
@@ -216,30 +220,24 @@ public class RegisterController extends BaseViewController {
             }
 
             String data = AuxiliaryMethod.returnStringClear(r.getAllInputs(3).getText().trim());
-            // Variaveis para validação lógica referente a dia e mes
-            int dia = Integer.parseInt(data.substring(0, 2));
-            int mes = Integer.parseInt(data.substring(2, 4));
-            //condiçoes checar se nao esta vazio| ou conter Letras | ou ser maior ou menor que 8 | e checagem sobre dias e mes  
-            if(data.contains("00000000") || data.isEmpty()){
-                String mgs = "O Campo DATA* nao deve esta vazio!";
-                AuxiliaryMethod.mostrarMensagemFlutuante(r, mgs, 300, 80);
-                return;
-            } else if((AuxiliaryMethod.isValidNumber(data) != true)){
-                String mgs = mensage("DATA", "[ Aa, Bb, Cc... ]");
-                AuxiliaryMethod.mostrarMensagemFlutuante(r, mgs, 350, 80);
-                return;
-            } else if(data.length() != 8){
-                String mgs = "O DATA deve ter exatamente 8 dígitos.";
-                AuxiliaryMethod.mostrarMensagemFlutuante(r, mgs, 350, 80);
-                return;
-            } else if(dia < 1 || dia > 31 || mes < 1 || mes > 12){
-                String mgs = "Data inválida! Verifique o dia e o mês.";
-                AuxiliaryMethod.mostrarMensagemFlutuante(r, mgs, 350, 80);
+
+            LocalDate dbData = null;
+
+            try {
+
+                SimpleDateFormat sdf = new SimpleDateFormat("ddMMyyyy");
+                sdf.setLenient(false);
+                Date dataDate = sdf.parse(data);
+
+                // CONVERTE Date PARA LocalDate
+                dbData = dataDate.toInstant()
+                    .atZone(java.time.ZoneId.systemDefault())
+                    .toLocalDate();
+
+            } catch (ParseException e) {
+                AuxiliaryMethod.mostrarMensagemFlutuante(r, "Data inválida! Use o formato DD/MM/AAAA.", 350, 80);
                 return;
             }
-            
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("ddMMyyyy");
-            LocalDate dbData = LocalDate.parse(data, formatter);
             
             String telefone = AuxiliaryMethod.returnStringClear(r.getAllInputs(4).getText().trim());
             //condiçoes checar se nao esta vazio| ou conter Letras | telefomne esta entre 10 a  11  
