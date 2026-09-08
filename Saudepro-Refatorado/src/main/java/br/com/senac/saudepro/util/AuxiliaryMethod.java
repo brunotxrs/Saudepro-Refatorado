@@ -13,9 +13,11 @@ import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
 import java.util.Date;
 import java.util.Locale;
 import javax.swing.BorderFactory;
@@ -258,7 +260,7 @@ public class AuxiliaryMethod {
         // Area de Data e Hora
         JLabel dateToday = new JLabel();
         
-        dateToday.setFont(new Font("Arial", Font.PLAIN, 18));
+        dateToday.setFont(new Font("Arial", Font.PLAIN, 12));
         dateToday.setForeground(c);
         dateToday.setBounds(0, 25, 300, 70);
         
@@ -488,7 +490,7 @@ public class AuxiliaryMethod {
             return false;
         }
 
-        return promptName.trim().matches("[a-zA-Z\\s]+");
+        return promptName.trim().matches("^[A-Za-záàâãéèêíïóôõöúçñ ]+$");
     }
     
     public static boolean isValidNumber(String proString){
@@ -505,6 +507,23 @@ public class AuxiliaryMethod {
         String input = s.trim();
         String cleanedInput = input.replaceAll("[^0-9]", "");
         return cleanedInput;
+    }
+    
+       // Metodo para vailidar data
+    public static boolean validarData(String dataStr) {
+        // Define o formato esperado
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        
+        // MUITO IMPORTANTE: Garante que a validação seja estrita e exata
+        sdf.setLenient(false);
+        
+        try {
+            // Tenta converter a String para Date
+            sdf.parse(dataStr);
+            return true; // Data válida e no formato correto
+        } catch (ParseException e) {
+            return false; // Data inválida ou formato incorreto
+        }
     }
     
 }
